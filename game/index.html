@@ -1,36 +1,50 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Twin Atelier — Spot the Difference</title>
+  <title>Twin Atelier — Master Collector's Spot the Difference</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+  <div class="ambient-bg" aria-hidden="true"></div>
   <div id="app" class="app-shell">
-    <!-- Top HUD Bar -->
+    <!-- Top Collector's HUD -->
     <header id="hud" class="hud-bar">
       <div class="hud-brand">
-        <span class="brand-emblem" aria-hidden="true">◈</span>
-        <div class="brand-text">
-          <h1 class="brand-title">Twin Atelier</h1>
-          <span id="chapter-subtitle" class="brand-subtitle">I · The Sunlit Botanical Study</span>
+        <div class="brand-emblem" aria-hidden="true">
+          <span class="emblem-inner">◈</span>
+        </div>
+        <div class="brand-info">
+          <div class="brand-top-row">
+            <h1 class="brand-title">Twin Atelier</h1>
+            <span id="tier-badge" class="tier-badge tier-apprentice">STAGE 01 · APPRENTICE</span>
+          </div>
+          <div class="stage-switcher">
+            <button id="btn-prev-stage" class="nav-mini-btn" type="button" title="上一关">‹</button>
+            <span id="chapter-subtitle" class="brand-subtitle">Kyoto Rainy Izakaya Alley · 京都雨夜木町小巷</span>
+            <button id="btn-next-stage" class="nav-mini-btn" type="button" title="下一关">›</button>
+          </div>
         </div>
       </div>
 
       <div class="hud-center">
-        <div class="counter-pill" id="remaining-pill" aria-live="polite">
-          <span class="counter-label">REMAINING</span>
-          <strong id="remaining-count" class="counter-value">5</strong>
-          <span class="counter-divider">/</span>
-          <span id="total-count" class="counter-total">5</span>
+        <div class="counter-pod" id="remaining-pill" aria-live="polite">
+          <div class="pod-header">
+            <span class="pod-label">REMAINING · 剩余不同</span>
+            <span class="pod-numbers">
+              <strong id="remaining-count" class="counter-value">7</strong>
+              <span class="counter-divider">/</span>
+              <span id="total-count" class="counter-total">7</span>
+            </span>
+          </div>
           <div id="diff-pips" class="diff-pips" aria-label="Differences progress"></div>
         </div>
 
-        <div class="timer-block" id="timer-block">
-          <div class="timer-row">
-            <span class="timer-label">TIME</span>
-            <strong id="timer-value" class="timer-value">01:30</strong>
+        <div class="timer-pod" id="timer-block">
+          <div class="pod-header">
+            <span class="pod-label">TIME · 倒计时</span>
+            <strong id="timer-value" class="timer-value">02:00</strong>
           </div>
           <div class="timer-track">
             <div id="timer-fill" class="timer-fill"></div>
@@ -44,136 +58,149 @@
           <strong id="score-value" class="stat-value">0</strong>
         </div>
         <div class="stat-chip streak-chip" id="streak-chip">
-          <span class="stat-label">STREAK</span>
-          <strong id="streak-value" class="stat-value">x1</strong>
+          <span class="stat-label">COMBO</span>
+          <strong id="streak-value" class="stat-value">×1</strong>
         </div>
 
         <div class="hud-actions">
-          <button id="btn-hint" class="action-btn hint-btn" type="button" title="Hint (H)">
+          <button id="btn-hint" class="action-btn hint-btn" type="button" title="智能提示 (H)">
             <span class="btn-icon">✦</span>
-            <span>Hint</span>
+            <span>提示</span>
             <span id="hint-badge" class="btn-badge">3</span>
           </button>
-          <button id="btn-loupe" class="action-btn" type="button" title="Magnifier Loupe (Z)">
+          <button id="btn-loupe" class="action-btn loupe-btn" type="button" title="光学放大镜 (右键或 Z 开启，滚轮调节倍率)">
             <span class="btn-icon">⌕</span>
-            <span>Loupe</span>
+            <span id="loupe-label">放大镜 2.6×</span>
           </button>
-          <button id="btn-chapters" class="action-btn" type="button" title="Chapters (C)">
-            <span class="btn-icon">☰</span>
-            <span>Chapters</span>
+          <button id="btn-chapters" class="action-btn stages-btn" type="button" title="全部 10 关画廊 (C)">
+            <span class="btn-icon">❖</span>
+            <span>选关 (10)</span>
           </button>
-          <button id="btn-sound" class="action-btn icon-only" type="button" title="Toggle Sound (M)" aria-label="Toggle sound">
+          <button id="btn-sound" class="action-btn icon-only" type="button" title="音效开关 (M)" aria-label="Toggle sound">
             <span id="sound-icon">🔊</span>
           </button>
-          <button id="btn-pause" class="action-btn icon-only" type="button" title="Pause (P)" aria-label="Pause game">
+          <button id="btn-pause" class="action-btn icon-only" type="button" title="暂停 (P)" aria-label="Pause game">
             <span>❚❚</span>
           </button>
         </div>
       </div>
     </header>
 
-    <!-- Main Dual-Panel Gallery Stage -->
+    <!-- Dual-Panel High-DPI Inspection Desk -->
     <main id="stage-frame" class="stage-frame">
       <div class="urgency-vignette" aria-hidden="true"></div>
       <div class="panels-grid" id="panels-grid">
-        <section class="panel-card" aria-label="Original scene">
+        <section class="panel-card" aria-label="Original plate">
           <div class="panel-header">
-            <span class="panel-tag">ORIGINAL</span>
-            <span id="left-status" class="panel-hint-tag">Click or press Space to inspect</span>
+            <span class="panel-badge orig-badge">
+              <span class="badge-dot"></span>
+              ORIGINAL PLATE · 原版画卷
+            </span>
+            <span class="panel-meta">840×560 HD · 双侧同步准星</span>
           </div>
           <div class="canvas-wrap">
-            <canvas id="canvas-left" width="600" height="440"></canvas>
+            <canvas id="canvas-left" width="840" height="560"></canvas>
           </div>
         </section>
 
         <div class="panel-divider" aria-hidden="true">
-          <span class="divider-ornament">❖</span>
+          <div class="divider-line"></div>
+          <span class="divider-gem">◈</span>
+          <div class="divider-line"></div>
         </div>
 
-        <section class="panel-card" aria-label="Twin scene with differences">
+        <section class="panel-card" aria-label="Modified twin plate">
           <div class="panel-header">
-            <span class="panel-tag twin-tag">TWIN STUDY</span>
-            <span id="right-status" class="panel-hint-tag">Spot all differences</span>
+            <span class="panel-badge twin-badge">
+              <span class="badge-dot"></span>
+              VARIATION PLATE · 异变画卷
+            </span>
+            <span id="right-status" class="panel-meta">右键开启放大镜 · 滚轮 1.8×–4.0× 变焦</span>
           </div>
           <div class="canvas-wrap">
-            <canvas id="canvas-right" width="600" height="440"></canvas>
+            <canvas id="canvas-right" width="840" height="560"></canvas>
           </div>
         </section>
       </div>
     </main>
 
-    <!-- Bottom Controls & Feedback Strip -->
+    <!-- Bottom Interactive Status & Shortcut Strip -->
     <footer class="footer-bar">
-      <div id="status-banner" class="status-banner" aria-live="polite">
-        Compare both plates carefully. Found differences are ringed in gold on both sides.
+      <div class="banner-wrap">
+        <span class="banner-indicator" id="banner-dot"></span>
+        <div id="status-banner" class="status-banner" aria-live="polite">
+          仔细比对左右两幅写实画卷，点击任意一侧差异即可精准圈出；微细节可右键开启放大镜观察。
+        </div>
       </div>
-      <div class="key-legend" aria-label="Keyboard controls">
-        <span><kbd>WASD</kbd>/<kbd>↑↓←→</kbd> Aim</span>
-        <span><kbd>Space</kbd> Inspect</span>
-        <span><kbd>H</kbd> Hint</span>
-        <span><kbd>Z</kbd> Loupe</span>
-        <span><kbd>P</kbd> Pause</span>
+      <div class="key-legend" aria-label="Controls">
+        <span><kbd>左键</kbd>/<kbd>Space</kbd> 圈选</span>
+        <span><kbd>右键</kbd>/<kbd>Z</kbd> 放大镜</span>
+        <span><kbd>滚轮</kbd> 变焦</span>
+        <span><kbd>WASD</kbd> 移动</span>
+        <span><kbd>H</kbd> 提示</span>
+        <span><kbd>1-0</kbd> 选关</span>
       </div>
     </footer>
 
-    <!-- Chapters / Title Overlay -->
+    <!-- 10-Stage Case Gallery Modal -->
     <div id="modal-chapters" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="chapters-title">
       <div class="modal-card chapters-modal">
         <div class="modal-head">
           <div>
-            <p class="modal-eyebrow">TWIN ATELIER · CURATED PLATES</p>
-            <h2 id="chapters-title" class="modal-title">Choose a Plate to Inspect</h2>
+            <p class="modal-eyebrow">COLLECTOR'S ARCHIVE · 10 大写实画卷（共 91 处细节差异）</p>
+            <h2 id="chapters-title" class="modal-title">选择要鉴定的画卷关卡</h2>
           </div>
           <button id="btn-close-chapters" class="close-btn" type="button" aria-label="Close">✕</button>
         </div>
         <div id="chapter-grid" class="chapter-grid"></div>
         <div class="modal-foot">
-          <button id="btn-endless" class="primary-btn" type="button">✦ Endless Remix Hunt</button>
-          <span class="foot-note">All scenes are drawn procedurally offline · Keyboard &amp; Mouse ready</span>
+          <button id="btn-endless" class="primary-btn" type="button">✦ 开启随机混洗挑战 (Endless Remix)</button>
+          <span class="foot-note">像素级自动轮廓命中判定 · 支持滚轮高倍放大镜 · 纯离线程序化渲染</span>
         </div>
       </div>
     </div>
 
-    <!-- Level Complete / Timeout Overlay -->
+    <!-- Stage Result / Review Modal -->
     <div id="modal-result" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="result-title">
       <div class="modal-card result-modal">
-        <p id="result-eyebrow" class="modal-eyebrow">PLATE RESTORED</p>
-        <h2 id="result-title" class="modal-title">All Differences Spotted!</h2>
+        <p id="result-eyebrow" class="modal-eyebrow">ARCHIVE VERIFIED</p>
+        <h2 id="result-title" class="modal-title">画卷鉴定完成！</h2>
         <div id="result-stars" class="result-stars" aria-label="Star rating">★★★</div>
         <div class="result-metrics">
           <div class="metric-box">
-            <span class="metric-label">Found</span>
-            <strong id="metric-found">5 / 5</strong>
+            <span class="metric-label">发现差异 · Found</span>
+            <strong id="metric-found">7 / 7</strong>
           </div>
           <div class="metric-box">
-            <span class="metric-label">Time Left</span>
-            <strong id="metric-time">00:48</strong>
+            <span class="metric-label">剩余时间 · Time Left</span>
+            <strong id="metric-time">00:52</strong>
           </div>
           <div class="metric-box">
-            <span class="metric-label">Accuracy</span>
+            <span class="metric-label">精准率 · Accuracy</span>
             <strong id="metric-accuracy">100%</strong>
           </div>
           <div class="metric-box">
-            <span class="metric-label">Plate Score</span>
-            <strong id="metric-score">1,450</strong>
+            <span class="metric-label">本关得分 · Score</span>
+            <strong id="metric-score">2,450</strong>
           </div>
         </div>
         <div class="result-actions">
-          <button id="btn-replay" class="secondary-btn" type="button">Replay Plate</button>
-          <button id="btn-next" class="primary-btn" type="button">Next Chapter →</button>
+          <button id="btn-review" class="secondary-btn" type="button">👁 查看画卷对比</button>
+          <button id="btn-replay" class="secondary-btn" type="button">↻ 重玩本关</button>
+          <button id="btn-next" class="primary-btn" type="button">下一关 →</button>
         </div>
       </div>
     </div>
 
-    <!-- Pause Overlay -->
+    <!-- Pause Modal -->
     <div id="modal-pause" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
       <div class="modal-card pause-modal">
         <p class="modal-eyebrow">INSPECTION PAUSED</p>
-        <h2 id="pause-title" class="modal-title">Take a Breath</h2>
-        <p class="pause-copy">The clock is held and both plates are veiled until you resume.</p>
+        <h2 id="pause-title" class="modal-title">鉴定已暂停</h2>
+        <p class="pause-copy">计时器已冻结，画卷暂时遮蔽保护中。</p>
         <div class="result-actions">
-          <button id="btn-pause-chapters" class="secondary-btn" type="button">Switch Plate</button>
-          <button id="btn-resume" class="primary-btn" type="button">Resume Hunt</button>
+          <button id="btn-pause-chapters" class="secondary-btn" type="button">切换关卡</button>
+          <button id="btn-resume" class="primary-btn" type="button">继续鉴定</button>
         </div>
       </div>
     </div>

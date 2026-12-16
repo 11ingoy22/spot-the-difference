@@ -1,17 +1,17 @@
 /**
- * Central game state, scoring, streak combo, timer, hints, and local progress persistence.
+ * Central game state, scoring, combo streak, timer, hints, loupe zoom, and localStorage progress.
  */
+import { PLATE_H, PLATE_W } from './pixel-diff.js';
 
-const STORAGE_KEY = 'twin-atelier-progress-v1';
+const STORAGE_KEY = 'twin-atelier-v2-progress';
 
 export const PENALTY_SECONDS = 5;
-export const BASE_FIND_SCORE = 150;
+export const BASE_FIND_SCORE = 200;
 
 export function loadProgress() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return {};
-    return JSON.parse(raw);
+    return raw ? JSON.parse(raw) : {};
   } catch {
     return {};
   }
@@ -27,17 +27,22 @@ export function saveChapterProgress(chapterId, stars, score) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch {
-    // ignore storage limits
+    // ignore storage quota errors
   }
   return data;
 }
 
-export function createLevelState(scene) {
+export function createLevelState(scene, bakedPlates, keepLoupe = false, prevZoom = 2.6) {
   return {
     scene,
+    origCanvas: bakedPlates.origCanvas,
+    twinCanvas: bakedPlates.twinCanvas,
+    hitGrid: bakedPlates.hitGrid,
+    resolvedDiffs: bakedPlates.resolvedDiffs,
     foundIds: new Set(),
-    foundAnimations: new Map(), // id -> startTimeMs
-    activeHint: null, // { id, x, y, radius, startMs, expiresMs }
+    foundAnimations: new Map(),
+    revealMissed: false,
+    activeHint: null,
     hintsLeft: 3,
     hintsUsed: 0,
     timeLeft: scene.timeLimit,
@@ -50,11 +55,20 @@ export function createLevelState(scene) {
     paused: false,
     finished: false,
     won: false,
-    loupeEnabled: false,
-    cursor: { x: 300, y: 220, visible: false, activePanel: 'left' },
-    missMarks: [], // { x, y, panel, startMs }
-    particles: [], // { x, y, vx, vy, color, life, maxLife, size }
-    callouts: [], // { x, y, text, color, startMs }
+    loupeEnabled: keepLoupe,
+    loupeZoom: prevZoom,
+    cursor: { x: PLATE_W / 2, y: PLATE_H / 2, visible: false, activePanel: 'right' },
+    missMarks: [],
+    particles: [],
+    callouts: [],
+    dustMotes: Array.from({ length: 18 }, (_, i) => ({
+      x: ((i * 173) % PLATE_W),
+      y: ((i * 97) % PLATE_H),
+      vx: 5 + (i % 4) * 3,
+      vy: -3 - (i % 3) * 2,
+      r: 1 + (i % 2) * 0.8,
+      phase: i * 0.7,
+    })),
     lastTickSecond: Math.ceil(scene.timeLimit),
   };
 }
@@ -68,8 +82,8 @@ export function computeStars(state) {
   if (!state.won) return 0;
   const accuracy = computeAccuracy(state);
   const timeRatio = state.timeLeft / state.timeLimit;
-  if (accuracy >= 85 && state.hintsUsed <= 1 && timeRatio >= 0.25) return 3;
-  if (accuracy >= 65 && timeRatio >= 0.1) return 2;
+  if (accuracy >= 85 && state.hintsUsed <= 1 && timeRatio >= 0.22) return 3;
+  if (accuracy >= 65 && timeRatio >= 0.08) return 2;
   return 1;
 }
 

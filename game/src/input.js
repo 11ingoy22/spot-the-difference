@@ -1,7 +1,7 @@
 import { CANVAS_H, CANVAS_W } from './renderer.js';
 
 /**
- * Unified mouse, touch, and keyboard input handler for dual-panel inspection.
+ * Unified mouse, touch, scroll-wheel zoom, and keyboard input handler.
  */
 export class InputController {
   constructor(leftCanvas, rightCanvas, callbacks) {
@@ -45,6 +45,16 @@ export class InputController {
       this.callbacks.onInspect(x, y, side);
     });
 
+    canvas.addEventListener(
+      'wheel',
+      (ev) => {
+        ev.preventDefault();
+        const delta = ev.deltaY < 0 ? 0.25 : -0.25;
+        this.callbacks.onAdjustZoom(delta);
+      },
+      { passive: false }
+    );
+
     canvas.addEventListener('contextmenu', (ev) => {
       ev.preventDefault();
     });
@@ -64,14 +74,20 @@ export class InputController {
         this.callbacks.onHint();
       } else if (key === 'z') {
         this.callbacks.onToggleLoupe();
+      } else if (key === '=' || key === '+' || key === ']') {
+        this.callbacks.onAdjustZoom(0.25);
+      } else if (key === '-' || key === '[' || key === '_') {
+        this.callbacks.onAdjustZoom(-0.25);
       } else if (key === 'p' || key === 'escape') {
         this.callbacks.onTogglePause();
       } else if (key === 'm') {
         this.callbacks.onToggleMute();
       } else if (key === 'c') {
         this.callbacks.onOpenChapters();
-      } else if (key >= '1' && key <= '5') {
+      } else if (key >= '1' && key <= '9') {
         this.callbacks.onSelectChapter(Number(key) - 1);
+      } else if (key === '0') {
+        this.callbacks.onSelectChapter(9);
       }
     });
 
@@ -94,7 +110,7 @@ export class InputController {
 
     if (dx === 0 && dy === 0) return false;
     const len = Math.hypot(dx, dy);
-    const speed = this.keys.has('shift') ? 110 : 285;
+    const speed = this.keys.has('shift') ? 135 : 360;
     cursor.x = Math.max(8, Math.min(CANVAS_W - 8, cursor.x + (dx / len) * speed * dtSec));
     cursor.y = Math.max(8, Math.min(CANVAS_H - 8, cursor.y + (dy / len) * speed * dtSec));
     cursor.visible = true;
