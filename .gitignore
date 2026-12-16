@@ -1,0 +1,6 @@
+out/
+transcripts.tar.gz
+*.keypair.json
+makefun-keypair.json
+.DS_Store
+Thumbs.db

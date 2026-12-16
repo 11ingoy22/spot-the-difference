@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Twin Atelier — Spot the Difference</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top HUD Bar -->
+    <header id="hud" class="hud-bar">
+      <div class="hud-brand">
+        <span class="brand-emblem" aria-hidden="true">◈</span>
+        <div class="brand-text">
+          <h1 class="brand-title">Twin Atelier</h1>
+          <span id="chapter-subtitle" class="brand-subtitle">I · The Sunlit Botanical Study</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="counter-pill" id="remaining-pill" aria-live="polite">
+          <span class="counter-label">REMAINING</span>
+          <strong id="remaining-count" class="counter-value">5</strong>
+          <span class="counter-divider">/</span>
+          <span id="total-count" class="counter-total">5</span>
+          <div id="diff-pips" class="diff-pips" aria-label="Differences progress"></div>
+        </div>
+
+        <div class="timer-block" id="timer-block">
+          <div class="timer-row">
+            <span class="timer-label">TIME</span>
+            <strong id="timer-value" class="timer-value">01:30</strong>
+          </div>
+          <div class="timer-track">
+            <div id="timer-fill" class="timer-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="stat-chip">
+          <span class="stat-label">SCORE</span>
+          <strong id="score-value" class="stat-value">0</strong>
+        </div>
+        <div class="stat-chip streak-chip" id="streak-chip">
+          <span class="stat-label">STREAK</span>
+          <strong id="streak-value" class="stat-value">x1</strong>
+        </div>
+
+        <div class="hud-actions">
+          <button id="btn-hint" class="action-btn hint-btn" type="button" title="Hint (H)">
+            <span class="btn-icon">✦</span>
+            <span>Hint</span>
+            <span id="hint-badge" class="btn-badge">3</span>
+          </button>
+          <button id="btn-loupe" class="action-btn" type="button" title="Magnifier Loupe (Z)">
+            <span class="btn-icon">⌕</span>
+            <span>Loupe</span>
+          </button>
+          <button id="btn-chapters" class="action-btn" type="button" title="Chapters (C)">
+            <span class="btn-icon">☰</span>
+            <span>Chapters</span>
+          </button>
+          <button id="btn-sound" class="action-btn icon-only" type="button" title="Toggle Sound (M)" aria-label="Toggle sound">
+            <span id="sound-icon">🔊</span>
+          </button>
+          <button id="btn-pause" class="action-btn icon-only" type="button" title="Pause (P)" aria-label="Pause game">
+            <span>❚❚</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dual-Panel Gallery Stage -->
+    <main id="stage-frame" class="stage-frame">
+      <div class="urgency-vignette" aria-hidden="true"></div>
+      <div class="panels-grid" id="panels-grid">
+        <section class="panel-card" aria-label="Original scene">
+          <div class="panel-header">
+            <span class="panel-tag">ORIGINAL</span>
+            <span id="left-status" class="panel-hint-tag">Click or press Space to inspect</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-left" width="600" height="440"></canvas>
+          </div>
+        </section>
+
+        <div class="panel-divider" aria-hidden="true">
+          <span class="divider-ornament">❖</span>
+        </div>
+
+        <section class="panel-card" aria-label="Twin scene with differences">
+          <div class="panel-header">
+            <span class="panel-tag twin-tag">TWIN STUDY</span>
+            <span id="right-status" class="panel-hint-tag">Spot all differences</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-right" width="600" height="440"></canvas>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Bottom Controls & Feedback Strip -->
+    <footer class="footer-bar">
+      <div id="status-banner" class="status-banner" aria-live="polite">
+        Compare both plates carefully. Found differences are ringed in gold on both sides.
+      </div>
+      <div class="key-legend" aria-label="Keyboard controls">
+        <span><kbd>WASD</kbd>/<kbd>↑↓←→</kbd> Aim</span>
+        <span><kbd>Space</kbd> Inspect</span>
+        <span><kbd>H</kbd> Hint</span>
+        <span><kbd>Z</kbd> Loupe</span>
+        <span><kbd>P</kbd> Pause</span>
+      </div>
+    </footer>
+
+    <!-- Chapters / Title Overlay -->
+    <div id="modal-chapters" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="chapters-title">
+      <div class="modal-card chapters-modal">
+        <div class="modal-head">
+          <div>
+            <p class="modal-eyebrow">TWIN ATELIER · CURATED PLATES</p>
+            <h2 id="chapters-title" class="modal-title">Choose a Plate to Inspect</h2>
+          </div>
+          <button id="btn-close-chapters" class="close-btn" type="button" aria-label="Close">✕</button>
+        </div>
+        <div id="chapter-grid" class="chapter-grid"></div>
+        <div class="modal-foot">
+          <button id="btn-endless" class="primary-btn" type="button">✦ Endless Remix Hunt</button>
+          <span class="foot-note">All scenes are drawn procedurally offline · Keyboard &amp; Mouse ready</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level Complete / Timeout Overlay -->
+    <div id="modal-result" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="result-title">
+      <div class="modal-card result-modal">
+        <p id="result-eyebrow" class="modal-eyebrow">PLATE RESTORED</p>
+        <h2 id="result-title" class="modal-title">All Differences Spotted!</h2>
+        <div id="result-stars" class="result-stars" aria-label="Star rating">★★★</div>
+        <div class="result-metrics">
+          <div class="metric-box">
+            <span class="metric-label">Found</span>
+            <strong id="metric-found">5 / 5</strong>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Time Left</span>
+            <strong id="metric-time">00:48</strong>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Accuracy</span>
+            <strong id="metric-accuracy">100%</strong>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Plate Score</span>
+            <strong id="metric-score">1,450</strong>
+          </div>
+        </div>
+        <div class="result-actions">
+          <button id="btn-replay" class="secondary-btn" type="button">Replay Plate</button>
+          <button id="btn-next" class="primary-btn" type="button">Next Chapter →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Overlay -->
+    <div id="modal-pause" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+      <div class="modal-card pause-modal">
+        <p class="modal-eyebrow">INSPECTION PAUSED</p>
+        <h2 id="pause-title" class="modal-title">Take a Breath</h2>
+        <p class="pause-copy">The clock is held and both plates are veiled until you resume.</p>
+        <div class="result-actions">
+          <button id="btn-pause-chapters" class="secondary-btn" type="button">Switch Plate</button>
+          <button id="btn-resume" class="primary-btn" type="button">Resume Hunt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
